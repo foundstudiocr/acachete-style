@@ -3,7 +3,7 @@ from PIL import Image
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(BASE, '..', 'sitio')
-V = "2026122601"
+V = "2026122602"
 DOM = "https://acachete-style.pages.dev"
 NEG = "Acachete Style"
 RAZON = "Importadora Acachete Style"
@@ -138,6 +138,7 @@ def lista_html():
     <p class="lista-vacia" data-vacia>Todavía no has agregado productos. Busca en el <a href="/catalogo/">catálogo</a> y toca «Agregar».</p>
     <ol class="lista-items" data-items></ol>
     <div class="lista-pie" data-pie hidden>
+      <div class="modo-sel modo-lista" role="group" aria-label="Tipo de precio del pedido"><button type="button" data-modo-btn="det" aria-pressed="true">Al detalle</button><button type="button" data-modo-btn="may" aria-pressed="false">Al por mayor</button></div>
       <p class="modo" data-modo></p>
       <p class="total"><span>Total estimado</span><b data-total></b></p>
       <label class="campo">Tu nombre <input type="text" data-nombre autocomplete="name" maxlength="60"></label>
@@ -179,7 +180,7 @@ def card(p):
 <button class="p-foto" type="button" data-g="/assets/p/{p['id']}-g.webp" aria-label="Ampliar foto de {e(nombre_alt)}"><img src="/assets/p/{p['id']}.webp" width="600" height="800" loading="lazy" decoding="async" alt="{e(nombre_alt)}, {e(p['subn'].lower())} de {NEG}"></button>
 <div class="p-info"><p class="p-ref">{p['ref']}</p><h3>{e(p['nombre'])}</h3>{'<p class="p-det">' + ' · '.join(det) + '</p>' if det else ''}
 <dl class="p-precios"><div><dt>Detalle</dt><dd>{col(p['det'])}</dd></div><div><dt>Mayorista</dt><dd>{col(p['may'])}</dd></div></dl>{nota}
-<div class="p-acc">{sel}<button class="agregar" type="button" data-agregar>Agregar</button></div></div>
+<div class="p-acc">{sel}<div class="cant p-cant"><button type="button" data-menos aria-label="Una menos">−</button><input type="number" inputmode="numeric" min="1" max="999" value="1" data-q aria-label="Cantidad de {e(p['nombre'])}"><button type="button" data-mas aria-label="Una más">+</button></div><button class="agregar" type="button" data-agregar>Agregar</button></div></div>
 </article>"""
 
 
@@ -338,6 +339,9 @@ def pagina_catalogo():
         f'<button type="button" class="tab" data-cat="{c}" aria-pressed="false">{e(n)}</button>' for c, n in CATS if any(p['cat'] == c for p in PRODS))
     chips = "".join(f'<button type="button" class="chip" data-sub="{s}" data-de="{c}" aria-pressed="false" hidden>{e(n)}</button>'
                     for c, s, n in SUBS if any(p['sub'] == s for p in PRODS))
+    orden_t = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
+    ts = sorted({t for p in PRODS for t in p['tallas']}, key=lambda t: (t not in orden_t and not t.isdigit(), orden_t.index(t) if t in orden_t else (int(t) if t.isdigit() else 0), t))
+    tallas_ops = "".join(f'<option>{e(t)}</option>' for t in ts)
     secs = []
     for c, n in CATS:
         ps = [p for p in PRODS if p['cat'] == c]
@@ -357,11 +361,16 @@ def pagina_catalogo():
     <label class="buscar">{ICON['buscar']}<span class="vh">Buscar</span><input type="search" placeholder="Buscar: cubana, Nike, talla 9, AN-012…" data-buscar autocomplete="off"></label>
     <div class="tabs" role="group" aria-label="Categorías">{tabs}</div>
     <div class="chips" role="group" aria-label="Tipo de producto">{chips}</div>
+    <div class="fila-op">
+      <div class="modo-sel" role="group" aria-label="Tipo de precio"><button type="button" data-modo-btn="det" aria-pressed="true">Al detalle</button><button type="button" data-modo-btn="may" aria-pressed="false">Al por mayor</button></div>
+      <label class="op">Talla <select data-filtro-talla><option value="">Todas</option>{tallas_ops}</select></label>
+      <label class="op">Ordenar <select data-orden><option value="">Recomendado</option><option value="asc">Precio: menor a mayor</option><option value="desc">Precio: mayor a menor</option><option value="az">Nombre A–Z</option></select></label>
+    </div>
   </div>
 </div>
 <p class="resultado" data-resultado aria-live="polite"></p>
 {''.join(secs)}
-<p class="sin" data-sin hidden>No encontramos productos con esa búsqueda. Prueba con otra palabra o <a href="{wa('Hola, busco un producto que no encontré en el catálogo.')}" rel="noopener" target="_blank">pregúntanos por WhatsApp</a>.</p>
+<p class="sin" data-sin hidden><span data-sin-otros hidden>En esta categoría no hay resultados. <button type="button" class="link" data-buscar-todo>Buscar en todo el catálogo</button>.<br></span>No encontramos productos con esa búsqueda. Prueba con otra palabra o <a href="{wa('Hola, busco un producto que no encontré en el catálogo.')}" rel="noopener" target="_blank">pregúntanos por WhatsApp</a>.</p>
 """
     t += footer()
     write('catalogo/index.html', t)

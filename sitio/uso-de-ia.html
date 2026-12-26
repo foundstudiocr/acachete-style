@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/f/barlow-condensed-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v=2026122601">
+<link rel="stylesheet" href="/styles.css?v=2026122602">
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -57,6 +57,7 @@
     <p class="lista-vacia" data-vacia>Todavía no has agregado productos. Busca en el <a href="/catalogo/">catálogo</a> y toca «Agregar».</p>
     <ol class="lista-items" data-items></ol>
     <div class="lista-pie" data-pie hidden>
+      <div class="modo-sel modo-lista" role="group" aria-label="Tipo de precio del pedido"><button type="button" data-modo-btn="det" aria-pressed="true">Al detalle</button><button type="button" data-modo-btn="may" aria-pressed="false">Al por mayor</button></div>
       <p class="modo" data-modo></p>
       <p class="total"><span>Total estimado</span><b data-total></b></p>
       <label class="campo">Tu nombre <input type="text" data-nombre autocomplete="name" maxlength="60"></label>
@@ -76,6 +77,6 @@
 </div>
 <dialog class="visor" id="visor"><img alt="" data-visor-img width="1100" height="1467"><button type="button" class="x" data-cerrar-visor aria-label="Cerrar">×</button></dialog>
 
-<script src="/main.js?v=2026122601" defer></script>
+<script src="/main.js?v=2026122602" defer></script>
 </body>
 </html>

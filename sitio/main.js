@@ -2,17 +2,35 @@
   'use strict';
   var WA = '50686867580';
   var MIN_MAY = 12;
+  var MIN_MAY_CLIENTE = 3;
   var KEY = 'acachete-pedido';
+  var KEY_MODO = 'acachete-modo';
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var col = function (n) { return '₡' + Number(n || 0).toLocaleString('en-US'); };
+  var lee = function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } };
+  var guarda = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  var cantidad = function (v) { v = parseInt(v, 10); return isNaN(v) || v < 1 ? 1 : Math.min(v, 999); };
 
-  // ---------- pedido ----------
-  var pedido = [];
-  try { pedido = JSON.parse(localStorage.getItem(KEY) || '[]') || []; } catch (e) { pedido = []; }
-  function guardar() { try { localStorage.setItem(KEY, JSON.stringify(pedido)); } catch (e) {} pintar(); }
+  // ---------- estado ----------
+  var pedido = lee(KEY, []);
+  if (!Array.isArray(pedido)) pedido = [];
+  var modo = lee(KEY_MODO, 'det') === 'may' ? 'may' : 'det';
+  var flota = null, orden = null;
   function unidades() { return pedido.reduce(function (a, i) { return a + i.q; }, 0); }
+  function guardar() { guarda(KEY, pedido); pintar(); }
 
+  // ---------- tipo de precio ----------
+  function ponerModo(m) {
+    modo = m; guarda(KEY_MODO, m);
+    document.documentElement.classList.toggle('modo-may', m === 'may');
+    $$('[data-modo-btn]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-modo-btn') === m)); });
+    pintar();
+    if (orden && orden.value) ordenar();
+  }
+  $$('[data-modo-btn]').forEach(function (b) { b.addEventListener('click', function () { ponerModo(b.getAttribute('data-modo-btn')); }); });
+
+  // ---------- panel del pedido ----------
   var lista = $('#lista');
   function abrir() { if (!lista) return; lista.hidden = false; document.body.style.overflow = 'hidden'; var x = $('.lista-panel .x'); if (x) x.focus(); }
   function cerrar() { if (!lista) return; lista.hidden = true; document.body.style.overflow = ''; }
@@ -20,11 +38,17 @@
   $$('[data-cerrar-lista]').forEach(function (b) { b.addEventListener('click', cerrar); });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && lista && !lista.hidden) cerrar(); });
 
+  function boton(txt, label, fn) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = txt; b.setAttribute('aria-label', label);
+    b.addEventListener('click', fn); return b;
+  }
+
   function pintar() {
     var u = unidades();
     $$('[data-cuenta]').forEach(function (c) { c.textContent = u; c.hidden = !u; });
+    if (flota) flota.classList.toggle('ver', u > 0);
     if (!lista) return;
-    var may = u >= MIN_MAY;
+    var may = modo === 'may';
     var ol = $('[data-items]', lista);
     ol.textContent = '';
     var total = 0;
@@ -37,54 +61,63 @@
       var n = document.createElement('div'); n.className = 'n'; n.textContent = it.n;
       var s = document.createElement('div'); s.className = 's';
       s.textContent = it.ref + (it.t ? ' · Talla ' + it.t : '') + ' · ' + col(precio) + ' c/u';
-      d.appendChild(n); d.appendChild(s);
+      var sub = document.createElement('div'); sub.className = 'sub'; sub.textContent = 'Subtotal ' + col(precio * it.q);
+      d.appendChild(n); d.appendChild(s); d.appendChild(sub);
+      var der = document.createElement('div'); der.className = 'der';
       var c = document.createElement('div'); c.className = 'cant';
-      var m = document.createElement('button'); m.type = 'button'; m.textContent = '−'; m.setAttribute('aria-label', 'Quitar uno');
-      var q = document.createElement('span'); q.textContent = it.q;
-      var p = document.createElement('button'); p.type = 'button'; p.textContent = '+'; p.setAttribute('aria-label', 'Agregar uno');
-      m.addEventListener('click', function () { it.q--; if (it.q < 1) pedido.splice(i, 1); guardar(); });
-      p.addEventListener('click', function () { it.q++; guardar(); });
-      c.appendChild(m); c.appendChild(q); c.appendChild(p);
-      li.appendChild(img); li.appendChild(d); li.appendChild(c);
+      var q = document.createElement('input'); q.type = 'number'; q.inputMode = 'numeric'; q.min = 1; q.max = 999; q.value = it.q;
+      q.setAttribute('aria-label', 'Cantidad de ' + it.n);
+      q.addEventListener('change', function () { it.q = cantidad(q.value); guardar(); });
+      c.appendChild(boton('−', 'Una menos', function () { if (it.q > 1) { it.q--; guardar(); } }));
+      c.appendChild(q);
+      c.appendChild(boton('+', 'Una más', function () { it.q = Math.min(it.q + 1, 999); guardar(); }));
+      var quitar = boton('Quitar', 'Quitar ' + it.n + ' del pedido', function () { pedido.splice(i, 1); guardar(); });
+      quitar.className = 'quitar';
+      der.appendChild(c); der.appendChild(quitar);
+      li.appendChild(img); li.appendChild(d); li.appendChild(der);
       ol.appendChild(li);
     });
     $('[data-vacia]', lista).hidden = !!pedido.length;
     $('[data-pie]', lista).hidden = !pedido.length;
     $('[data-total]', lista).textContent = col(total);
-    var modo = $('[data-modo]', lista);
-    modo.textContent = '';
+    var aviso = $('[data-modo]', lista);
+    aviso.textContent = '';
+    aviso.classList.toggle('alerta', may && u < MIN_MAY);
     var b = document.createElement('b');
     if (may) {
-      b.textContent = 'Precio mayorista. ';
-      modo.appendChild(b);
-      modo.appendChild(document.createTextNode('Llevas ' + u + ' unidades, así que se aplica el precio mayorista a todo el pedido.'));
+      b.textContent = 'Al por mayor · ' + u + ' unidad' + (u === 1 ? '' : 'es') + '. ';
+      aviso.appendChild(b);
+      aviso.appendChild(document.createTextNode(u >= MIN_MAY
+        ? 'Cumples la compra mínima de ' + MIN_MAY + ' unidades surtidas.'
+        : 'La primera compra al por mayor es desde ' + MIN_MAY + ' unidades surtidas (te faltan ' + (MIN_MAY - u) + '). Si ya compraste al por mayor antes, el mínimo es de ' + MIN_MAY_CLIENTE + '.'));
+      if (pedido.some(function (i) { return i.s === 'cadenas'; })) aviso.appendChild(document.createTextNode(' Las cadenas al por mayor van sin dije.'));
     } else {
-      b.textContent = 'Precio al detalle. ';
-      modo.appendChild(b);
-      modo.appendChild(document.createTextNode('Te faltan ' + (MIN_MAY - u) + ' unidad' + (MIN_MAY - u === 1 ? '' : 'es') + ' para el precio mayorista (desde ' + MIN_MAY + ' surtidas).'));
+      b.textContent = 'Al detalle. ';
+      aviso.appendChild(b);
+      aviso.appendChild(document.createTextNode(u >= MIN_MAY ? 'Llevas ' + u + ' unidades: puedes pasarte a precio al por mayor.' : 'Desde ' + MIN_MAY + ' unidades surtidas puedes pedir al por mayor.'));
     }
-    actualizarEnlace();
+    actualizarEnlace(total);
   }
 
-  function actualizarEnlace() {
+  function actualizarEnlace(total) {
     var a = lista && $('[data-enviar]', lista);
     if (!a) return;
-    var u = unidades(), may = u >= MIN_MAY, total = 0;
-    var lin = ['Hola, quiero hacer este pedido desde el catálogo web de Acachete Style:', ''];
+    var may = modo === 'may', u = unidades();
+    var lin = ['Hola, quiero hacer este pedido ' + (may ? 'AL POR MAYOR' : 'AL DETALLE') + ' desde el catálogo web de Acachete Style:', ''];
     pedido.forEach(function (it) {
-      var pr = may ? it.may : it.det; total += pr * it.q;
-      lin.push('• ' + it.q + ' x ' + it.ref + ' ' + it.n + (it.t ? ' (talla ' + it.t + ')' : '') + ' · ' + col(pr) + ' c/u');
+      var pr = may ? it.may : it.det;
+      lin.push('• ' + it.q + ' x ' + it.ref + ' ' + it.n + (it.t ? ' (talla ' + it.t + ')' : '') + ' · ' + col(pr) + ' c/u = ' + col(pr * it.q));
     });
     lin.push('');
-    lin.push('Unidades: ' + u + ' · Precio ' + (may ? 'mayorista' : 'al detalle'));
+    lin.push('Unidades: ' + u);
     lin.push('Total estimado: ' + col(total));
     var ent = $('[data-entrega]', lista); if (ent) lin.push('Entrega: ' + ent.value);
     var nom = $('[data-nombre]', lista); if (nom && nom.value.trim()) lin.push('Nombre: ' + nom.value.trim().slice(0, 60));
     a.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(lin.join('\n'));
   }
   if (lista) {
-    $('[data-entrega]', lista).addEventListener('change', actualizarEnlace);
-    $('[data-nombre]', lista).addEventListener('input', actualizarEnlace);
+    $('[data-entrega]', lista).addEventListener('change', function () { pintar(); });
+    $('[data-nombre]', lista).addEventListener('input', function () { pintar(); });
     $('[data-vaciar]', lista).addEventListener('click', function () { pedido = []; guardar(); });
   }
 
@@ -92,18 +125,24 @@
   $$('.p').forEach(function (card) {
     var btn = $('[data-agregar]', card);
     var sel = $('[data-talla]', card);
+    var q = $('[data-q]', card);
+    $('[data-menos]', card).addEventListener('click', function () { q.value = Math.max(1, cantidad(q.value) - 1); });
+    $('[data-mas]', card).addEventListener('click', function () { q.value = Math.min(999, cantidad(q.value) + 1); });
+    q.addEventListener('change', function () { q.value = cantidad(q.value); });
     btn.addEventListener('click', function () {
       var tallas = card.getAttribute('data-t');
       var t = sel ? sel.value : (tallas || '');
       if (sel && !t) { sel.classList.add('falta'); sel.focus(); return; }
       if (sel) sel.classList.remove('falta');
+      var n = cantidad(q.value);
       var ref = card.getAttribute('data-ref');
       var ex = pedido.filter(function (i) { return i.ref === ref && i.t === t; })[0];
-      if (ex) ex.q++;
-      else pedido.push({ ref: ref, n: card.getAttribute('data-n'), t: t, q: 1,
+      if (ex) ex.q = Math.min(ex.q + n, 999);
+      else pedido.push({ ref: ref, n: card.getAttribute('data-n'), t: t, q: n, s: card.getAttribute('data-s'),
         may: +card.getAttribute('data-may'), det: +card.getAttribute('data-det'), img: $('img', card).getAttribute('src') });
       guardar();
-      btn.classList.add('listo'); btn.textContent = 'Agregado ✓';
+      q.value = 1;
+      btn.classList.add('listo'); btn.textContent = n > 1 ? n + ' agregados ✓' : 'Agregado ✓';
       setTimeout(function () { btn.classList.remove('listo'); btn.textContent = 'Agregar'; }, 1400);
     });
     if (sel) sel.addEventListener('change', function () { sel.classList.remove('falta'); });
@@ -122,33 +161,51 @@
 
   // ---------- filtros ----------
   var cards = $$('.p');
-  if (cards.length) {
-    var q = $('[data-buscar]'), cat = '', sub = '';
-    var res = $('[data-resultado]'), sin = $('[data-sin]');
-    var norm = function (s) { return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
-    cards.forEach(function (c) { c._q = norm(c.getAttribute('data-q')); });
-    function irArriba() {
-      var f = document.getElementById('filtros');
-      if (f && window.scrollY > f.offsetTop) window.scrollTo({ top: f.offsetTop - 66 });
-    }
-    function filtrar() {
-      var palabras = norm(q.value).split(/\s+/).filter(Boolean), n = 0;
-      cards.forEach(function (c) {
-        var ok = (!cat || c.getAttribute('data-c') === cat) && (!sub || c.getAttribute('data-s') === sub) &&
-          palabras.every(function (w) { return c._q.indexOf(w) > -1; });
-        c.hidden = !ok; if (ok) n++;
+  orden = $('[data-orden]');
+  function ordenar() {
+    var o = orden.value, campo = modo === 'may' ? 'data-may' : 'data-det';
+    $$('.grilla').forEach(function (g) {
+      var hijos = $$('.p', g);
+      hijos.sort(function (a, b) {
+        if (o === 'asc') return a.getAttribute(campo) - b.getAttribute(campo) || a._i - b._i;
+        if (o === 'desc') return b.getAttribute(campo) - a.getAttribute(campo) || a._i - b._i;
+        if (o === 'az') return a.getAttribute('data-n').localeCompare(b.getAttribute('data-n'), 'es') || a._i - b._i;
+        return a._i - b._i;
       });
+      hijos.forEach(function (h) { g.appendChild(h); });
+    });
+  }
+  if (cards.length && orden) {
+    var q = $('[data-buscar]'), cat = '', sub = '';
+    var res = $('[data-resultado]'), sin = $('[data-sin]'), sinOtros = $('[data-sin-otros]');
+    var fTalla = $('[data-filtro-talla]');
+    var norm = function (s) { return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+    cards.forEach(function (c, i) { c._q = norm(c.getAttribute('data-q')); c._i = i; c._t = (c.getAttribute('data-t') || '').split(','); });
+    var coincide = function (c, palabras, conCat) {
+      var t = fTalla.value;
+      return (!conCat || ((!cat || c.getAttribute('data-c') === cat) && (!sub || c.getAttribute('data-s') === sub))) &&
+        (!t || c._t.indexOf(t) > -1) &&
+        palabras.every(function (w) { return c._q.indexOf(w) > -1; });
+    };
+    var filtrar = function () {
+      var palabras = norm(q.value).split(/\s+/).filter(Boolean), n = 0;
+      cards.forEach(function (c) { var ok = coincide(c, palabras, true); c.hidden = !ok; if (ok) n++; });
       $$('[data-grupo]').forEach(function (g) { g.hidden = !$$('.p:not([hidden])', g).length; });
       res.textContent = n + ' producto' + (n === 1 ? '' : 's');
       sin.hidden = !!n;
-    }
-    function ponerCat(c, desdeHash) {
+      if (!n) sinOtros.hidden = !(cat && cards.some(function (c) { return coincide(c, palabras, false); }));
+    };
+    var irArriba = function () {
+      var f = document.getElementById('filtros');
+      if (f && window.scrollY > f.offsetTop) window.scrollTo({ top: f.offsetTop - 66 });
+    };
+    var ponerCat = function (c, desdeHash) {
       cat = c; sub = '';
       $$('.tab').forEach(function (t) { t.setAttribute('aria-pressed', String(t.getAttribute('data-cat') === c)); });
       $$('.chip').forEach(function (ch) { ch.hidden = !c || ch.getAttribute('data-de') !== c; ch.setAttribute('aria-pressed', 'false'); });
       if (!desdeHash) { try { history.replaceState(null, '', c ? '#' + c : location.pathname); } catch (e) {} }
       filtrar();
-    }
+    };
     $$('.tab').forEach(function (t) { t.addEventListener('click', function () { ponerCat(t.getAttribute('data-cat')); irArriba(); }); });
     $$('.chip').forEach(function (ch) {
       ch.addEventListener('click', function () {
@@ -157,6 +214,9 @@
         filtrar(); irArriba();
       });
     });
+    $('[data-buscar-todo]').addEventListener('click', function () { ponerCat(''); });
+    fTalla.addEventListener('change', function () { filtrar(); irArriba(); });
+    orden.addEventListener('change', function () { ordenar(); irArriba(); });
     var tq; q.addEventListener('input', function () { clearTimeout(tq); tq = setTimeout(filtrar, 120); });
     var h = location.hash.slice(1);
     var esCat = $$('.tab').some(function (t) { return t.getAttribute('data-cat') === h && h; });
@@ -171,13 +231,11 @@
   });
 
   // botón flotante del pedido
-  var flota = document.createElement('button');
-  flota.type = 'button'; flota.className = 'flota'; flota.setAttribute('data-abrir-lista', '');
+  flota = document.createElement('button');
+  flota.type = 'button'; flota.className = 'flota';
   flota.innerHTML = 'Ver pedido <b data-cuenta>0</b>';
   flota.addEventListener('click', abrir);
   document.body.appendChild(flota);
-  var pintarBase = pintar;
-  pintar = function () { pintarBase(); flota.classList.toggle('ver', unidades() > 0); };
 
-  pintar();
+  ponerModo(modo);
 })();
