@@ -1,4 +1,7 @@
-# Acachete Style: dónde quedamos (24 dic 2026, 1:16 a. m.)
+# Acachete Style: dónde quedamos (25 dic 2026, 11:10 p. m.)
+
+**Boceto publicado:** https://acachete-style.pages.dev (repo foundstudiocr/acachete-style, quedó PÚBLICO por error: pasarlo a privado). 414 fotos procesadas, 380 productos; 28 con precio de OCR sin revisar (cadenas Valentino/Van Cleef y primeros dijes).
+
 
 ## Hecho
 - Fotos subidas y procesadas: 386 de ~750 (bolsos, gorras, gorras premium, lentes, relojes, anillos, aretes, joyería premium, 47 de 67 cadenas).
