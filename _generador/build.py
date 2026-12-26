@@ -3,7 +3,7 @@ from PIL import Image
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(BASE, '..', 'sitio')
-V = "2026122602"
+V = "2026122603"
 DOM = "https://acachete-style.pages.dev"
 NEG = "Acachete Style"
 RAZON = "Importadora Acachete Style"
@@ -37,6 +37,9 @@ def write(rel, txt):
 
 
 ICON = {
+    'menu': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>',
+    'sol': '<svg class="i-sol" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0-5h0a1 1 0 0 1 1 1v2a1 1 0 0 1-2 0V3a1 1 0 0 1 1-1Zm0 17a1 1 0 0 1 1 1v1a1 1 0 0 1-2 0v-1a1 1 0 0 1 1-1ZM3 11h2a1 1 0 0 1 0 2H3a1 1 0 0 1 0-2Zm16 0h2a1 1 0 0 1 0 2h-2a1 1 0 0 1 0-2ZM5.6 4.2l1.4 1.4a1 1 0 0 1-1.4 1.4L4.2 5.6a1 1 0 0 1 1.4-1.4Zm12.8 12.8 1.4 1.4a1 1 0 0 1-1.4 1.4l-1.4-1.4a1 1 0 0 1 1.4-1.4Zm1.4-12.8a1 1 0 0 1 0 1.4L18.4 7A1 1 0 0 1 17 5.6l1.4-1.4a1 1 0 0 1 1.4 0ZM7 17a1 1 0 0 1 0 1.4l-1.4 1.4a1 1 0 0 1-1.4-1.4L5.6 17A1 1 0 0 1 7 17Z"/></svg>',
+    'luna': '<svg class="i-luna" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 14.6A8.5 8.5 0 0 1 9.4 3.3a.8.8 0 0 0-1-1A10 10 0 1 0 21.7 15.6a.8.8 0 0 0-1-1Z"/></svg>',
     'wa': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.1 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>',
     'ig': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4ZM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4ZM12 3.8c2.7 0 3 0 4 .1 2.7.1 4 1.4 4.1 4.1.1 1 .1 1.3.1 4s0 3-.1 4c-.1 2.7-1.4 4-4.1 4.1-1 .1-1.3.1-4 .1s-3 0-4-.1c-2.7-.1-4-1.4-4.1-4.1-.1-1-.1-1.3-.1-4s0-3 .1-4C4 5.3 5.3 4 8 3.9c1 0 1.3-.1 4-.1ZM12 2c-2.7 0-3.1 0-4.1.1C4.2 2.2 2.2 4.2 2.1 7.9 2 8.9 2 9.3 2 12s0 3.1.1 4.1c.1 3.7 2.1 5.7 5.8 5.8 1 .1 1.4.1 4.1.1s3.1 0 4.1-.1c3.7-.1 5.7-2.1 5.8-5.8.1-1 .1-1.4.1-4.1s0-3.1-.1-4.1c-.1-3.7-2.1-5.7-5.8-5.8C15.1 2 14.7 2 12 2Z"/></svg>',
     'tt': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 2h-3.3v13.4a2.9 2.9 0 1 1-2-2.8V9.2a6.2 6.2 0 1 0 5.3 6.2V8.6a7.8 7.8 0 0 0 4.4 1.4V6.7a4.5 4.5 0 0 1-4.4-4.7Z"/></svg>',
@@ -71,7 +74,7 @@ def head(title, desc, path, extra=""):
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{DOM}{path}">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#111111">\n<meta name="color-scheme" content="light dark">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_CR">
 <meta property="og:site_name" content="{NEG}">
@@ -82,22 +85,44 @@ def head(title, desc, path, extra=""):
 <link rel="icon" type="image/png" href="/assets/favicon.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/f/barlow-condensed-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css?v={V}">
+<script src="/tema.js?v={V}"></script>\n<link rel="stylesheet" href="/styles.css?v={V}">
 {extra}</head>
 """
 
 
 def header(activo=""):
-    links = "".join(f'<a href="{h}"{" aria-current=page" if h == activo else ""}>{t}</a>' for h, t in NAV)
+    links = "".join(f'<li><a href="{h}"{" aria-current=page" if h == activo else ""}>{t}</a></li>' for h, t in NAV)
+    cats = "".join(f'<li><a href="/catalogo/#{c}">{e(n)}</a></li>' for c, n in CATS)
     return f"""<body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
 <header class="barra">
   <div class="barra-in">
-    <a class="marca" href="/" aria-label="{NEG}, inicio"><img src="/assets/logo.webp" width="52" height="52" alt=""><span>Acachete<b>Style</b></span></a>
-    <nav class="menu" aria-label="Principal">{links}</nav>
-    <button class="btn-lista" type="button" data-abrir-lista aria-label="Ver mi pedido">{ICON['bolsa']}<span>Pedido</span><b class="cuenta" data-cuenta hidden>0</b></button>
+    <div class="barra-izq">
+      <button class="ico" type="button" data-abrir-menu aria-label="Abrir menú" aria-controls="menu" aria-expanded="false">{ICON['menu']}</button>
+      <button class="ico" type="button" data-abrir-busca aria-label="Buscar en el catálogo" aria-controls="busca" aria-expanded="false">{ICON['buscar']}</button>
+    </div>
+    <a class="marca" href="/" aria-label="{NEG}, inicio"><img src="/assets/logo.webp" width="44" height="44" alt=""><span class="marca-t"><span>Acachete<b>Style</b></span><small>Importadora · Costa Rica</small></span></a>
+    <div class="barra-der">
+      <button class="tema" type="button" data-tema-btn aria-label="Cambiar a modo oscuro"><span class="tema-ico" aria-hidden="true">{ICON['sol']}{ICON['luna']}</span><span class="tema-t" data-tema-t>Oscuro</span></button>
+      <button class="ico carrito" type="button" data-abrir-lista aria-label="Ver mi pedido">{ICON['bolsa']}<b class="cuenta" data-cuenta hidden>0</b></button>
+    </div>
   </div>
+  <form class="busca" id="busca" action="/catalogo/" method="get" role="search" hidden>
+    <label class="vh" for="busca-q">Buscar en el catálogo</label>
+    <input id="busca-q" name="q" type="search" placeholder="Busca anillos, cadenas, gorras, una marca o un código…" autocomplete="off" maxlength="60">
+    <button type="submit" class="busca-ir">Buscar</button>
+  </form>
 </header>
+<div class="menu-lat" id="menu" hidden>
+  <div class="menu-fondo" data-cerrar-menu></div>
+  <nav class="menu-panel" aria-label="Principal">
+    <header><span class="marca-t"><span>Acachete<b>Style</b></span></span><button type="button" class="x" data-cerrar-menu aria-label="Cerrar menú">×</button></header>
+    <ul class="menu-links">{links}</ul>
+    <h2>Catálogo</h2>
+    <ul class="menu-cats">{cats}</ul>
+    <a class="btn btn-wa" href="{wa('Hola, vengo del sitio web de Acachete Style.')}" rel="noopener" target="_blank">{ICON['wa']} WhatsApp {WA_TXT}</a>
+  </nav>
+</div>
 <main id="contenido">
 """
 

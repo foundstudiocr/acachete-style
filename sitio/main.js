@@ -190,7 +190,7 @@
     var filtrar = function () {
       var palabras = norm(q.value).split(/\s+/).filter(Boolean), n = 0;
       cards.forEach(function (c) { var ok = coincide(c, palabras, true); c.hidden = !ok; if (ok) n++; });
-      $$('[data-grupo]').forEach(function (g) { g.hidden = !$$('.p:not([hidden])', g).length; });
+      $$('[data-grupo]').forEach(function (g) { var k = $$('.p:not([hidden])', g).length; g.hidden = !k; var sp = $('h2 span', g); if (sp) sp.textContent = k; });
       res.textContent = n + ' producto' + (n === 1 ? '' : 's');
       sin.hidden = !!n;
       if (!n) sinOtros.hidden = !(cat && cards.some(function (c) { return coincide(c, palabras, false); }));
@@ -218,6 +218,7 @@
     fTalla.addEventListener('change', function () { filtrar(); irArriba(); });
     orden.addEventListener('change', function () { ordenar(); irArriba(); });
     var tq; q.addEventListener('input', function () { clearTimeout(tq); tq = setTimeout(filtrar, 120); });
+    try { var qp = new URLSearchParams(location.search).get('q'); if (qp) q.value = qp.slice(0, 60); } catch (e) {}
     var h = location.hash.slice(1);
     var esCat = $$('.tab').some(function (t) { return t.getAttribute('data-cat') === h && h; });
     if (esCat) ponerCat(h, true); else filtrar();
@@ -236,6 +237,51 @@
   flota.innerHTML = 'Ver pedido <b data-cuenta>0</b>';
   flota.addEventListener('click', abrir);
   document.body.appendChild(flota);
+
+
+  // ---------- tema claro / oscuro ----------
+  var temaBtn = $('[data-tema-btn]');
+  function pintarTema() {
+    var osc = document.documentElement.getAttribute('data-tema') === 'oscuro';
+    if (temaBtn) {
+      temaBtn.setAttribute('aria-label', osc ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+      var tt = $('[data-tema-t]', temaBtn); if (tt) tt.textContent = osc ? 'Claro' : 'Oscuro';
+    }
+  }
+  if (temaBtn) temaBtn.addEventListener('click', function () {
+    var n = document.documentElement.getAttribute('data-tema') === 'oscuro' ? 'claro' : 'oscuro';
+    document.documentElement.setAttribute('data-tema', n);
+    try { localStorage.setItem('acachete-tema', n); } catch (e) {}
+    pintarTema();
+  });
+  pintarTema();
+
+  // ---------- menú lateral ----------
+  var menu = $('#menu'), menuBtn = $('[data-abrir-menu]');
+  function abrirMenu() { menu.hidden = false; menuBtn.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden'; var x = $('.menu-panel .x'); if (x) x.focus(); }
+  function cerrarMenu() { menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); document.body.style.overflow = ''; }
+  if (menu && menuBtn) {
+    menuBtn.addEventListener('click', abrirMenu);
+    $$('[data-cerrar-menu]').forEach(function (b) { b.addEventListener('click', cerrarMenu); });
+    $$('.menu-panel a').forEach(function (a) { a.addEventListener('click', cerrarMenu); });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && !menu.hidden) cerrarMenu(); });
+  }
+
+  // ---------- buscador del encabezado ----------
+  var buscaBtn = $('[data-abrir-busca]'), busca = $('#busca'), buscaCat = $('[data-buscar]');
+  if (buscaBtn && busca) {
+    buscaBtn.addEventListener('click', function () {
+      if (buscaCat) {
+        var f = document.getElementById('filtros');
+        window.scrollTo({ top: Math.max(0, f.offsetTop - 70) });
+        buscaCat.focus();
+        return;
+      }
+      busca.hidden = !busca.hidden;
+      buscaBtn.setAttribute('aria-expanded', String(!busca.hidden));
+      if (!busca.hidden) $('input', busca).focus();
+    });
+  }
 
   ponerModo(modo);
 })();
