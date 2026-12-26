@@ -1,7 +1,12 @@
-# Acachete Style: dónde quedamos (25 dic 2026, 11:10 p. m.)
+# Acachete Style: dónde quedamos (26 dic 2026, madrugada)
 
-**Boceto publicado:** https://acachete-style.pages.dev (repo foundstudiocr/acachete-style, quedó PÚBLICO por error: pasarlo a privado). 414 fotos procesadas, 380 productos; 28 con precio de OCR sin revisar (cadenas Valentino/Van Cleef y primeros dijes).
+**Publicado completo:** https://acachete-style.pages.dev — 709 productos (743 fotos), todos los precios revisados a ojo (`_scripts/manual.json`). Repo foundstudiocr/acachete-style (PÚBLICO por error: el usuario dijo pasarlo a privado "después"; GitHub pide contraseña).
 
+## Falta
+1. Pasar el repo a privado (Settings → Danger Zone; pide contraseña del usuario).
+2. Contarle al cliente lo de los productos 1.1 (no publicados).
+3. Pedir: dirección o enlace de Waze/Maps, fotos de la tienda, si quiere dominio propio, permiso del crédito de Found Studio.
+4. Revisión legal de los textos.
 
 ## Hecho
 - Fotos subidas y procesadas: 386 de ~750 (bolsos, gorras, gorras premium, lentes, relojes, anillos, aretes, joyería premium, 47 de 67 cadenas).
