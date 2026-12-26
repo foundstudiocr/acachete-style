@@ -127,6 +127,10 @@
     var res = $('[data-resultado]'), sin = $('[data-sin]');
     var norm = function (s) { return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
     cards.forEach(function (c) { c._q = norm(c.getAttribute('data-q')); });
+    function irArriba() {
+      var f = document.getElementById('filtros');
+      if (f && window.scrollY > f.offsetTop) window.scrollTo({ top: f.offsetTop - 66 });
+    }
     function filtrar() {
       var palabras = norm(q.value).split(/\s+/).filter(Boolean), n = 0;
       cards.forEach(function (c) {
@@ -145,12 +149,12 @@
       if (!desdeHash) { try { history.replaceState(null, '', c ? '#' + c : location.pathname); } catch (e) {} }
       filtrar();
     }
-    $$('.tab').forEach(function (t) { t.addEventListener('click', function () { ponerCat(t.getAttribute('data-cat')); window.scrollTo({ top: 0 }); }); });
+    $$('.tab').forEach(function (t) { t.addEventListener('click', function () { ponerCat(t.getAttribute('data-cat')); irArriba(); }); });
     $$('.chip').forEach(function (ch) {
       ch.addEventListener('click', function () {
         var s = ch.getAttribute('data-sub'); sub = sub === s ? '' : s;
         $$('.chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-sub') === sub)); });
-        filtrar(); window.scrollTo({ top: 0 });
+        filtrar(); irArriba();
       });
     });
     var tq; q.addEventListener('input', function () { clearTimeout(tq); tq = setTimeout(filtrar, 120); });
@@ -159,6 +163,21 @@
     if (esCat) ponerCat(h, true); else filtrar();
     if (h && !esCat) { var el = document.getElementById(h); if (el) el.scrollIntoView(); }
   }
+
+  // fotos con fundido suave
+  $$('.p-foto img').forEach(function (im) {
+    if (im.complete && im.naturalWidth) im.classList.add('ok');
+    else { im.addEventListener('load', function () { im.classList.add('ok'); }); im.addEventListener('error', function () { im.classList.add('ok'); }); }
+  });
+
+  // botón flotante del pedido
+  var flota = document.createElement('button');
+  flota.type = 'button'; flota.className = 'flota'; flota.setAttribute('data-abrir-lista', '');
+  flota.innerHTML = 'Ver pedido <b data-cuenta>0</b>';
+  flota.addEventListener('click', abrir);
+  document.body.appendChild(flota);
+  var pintarBase = pintar;
+  pintar = function () { pintarBase(); flota.classList.toggle('ver', unidades() > 0); };
 
   pintar();
 })();

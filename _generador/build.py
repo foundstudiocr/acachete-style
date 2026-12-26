@@ -3,7 +3,7 @@ from PIL import Image
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(BASE, '..', 'sitio')
-V = "2026122401"
+V = "2026122601"
 DOM = "https://acachete-style.pages.dev"
 NEG = "Acachete Style"
 RAZON = "Importadora Acachete Style"
@@ -200,7 +200,7 @@ def portada_cat(cat):
     if not ps:
         return None
     p = ps[min(len(ps) - 1, 3)]
-    y0 = .30 if cat in ('accesorios', 'premium', 'joyeria') else .05
+    y0 = {'accesorios': .30, 'premium': .30, 'joyeria': .30, 'ropa': .24, 'perfumeria': .33}[cat]
     y1 = .95 if cat != 'premium' else .9
     if p['sub'] in ('dijes', 'dijes-premium'):
         y0, y1 = .05, .66
